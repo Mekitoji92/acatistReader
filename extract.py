@@ -27,6 +27,15 @@ ACATISTE = [
      "https://doxologia.ro/acatistul-sfantului-cuvios-stelian-paflagonul-ocrotitorul-pruncilor"),
     ("efrem", "Acatistul Sfântului Mucenic Efrem cel Nou", "Sf. Efrem cel Nou",
      "https://doxologia.ro/acatistul-sfantului-mucenic-efrem-cel-nou"),
+    # cele de mai jos nu intră în rotație: sunt fixe, marți și joi (vezi FIX în template.html)
+    ("prodromita", "Acatistul Icoanei Maicii Domnului Prodromița", "Icoana Prodromița",
+     "https://doxologia.ro/acatistul-icoanei-maicii-domnului-prodromita"),
+    ("trihirusa", "Acatistul Icoanei Maicii Domnului Trihirusa", "Icoana Trihirusa",
+     "https://manastirealipnita.com/despre-manastire/odoarele-manastirii/icoana-trihirusa-maica-domnului-cu-trei-maini/acatist-la-icoana-maicii-domnului-trihirusa/"),
+    ("spiridon", "Acatistul Sfântului Ierarh Spiridon, Episcopul Trimitundei", "Sf. Spiridon",
+     "https://doxologia.ro/acatistul-sfantului-ierarh-spiridon-episcopul-trimitundei"),
+    # carte tipărită: nu are text în pagină, apare doar cu numele
+    ("paula", "Viața și Acatistul Sfintei Mucenițe și Fecioare Paula", "Sf. Paula", None),
 ]
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -105,11 +114,46 @@ def sectiuni(pagina):
     return [s for s in out if s["p"] or s["r"]]
 
 
+LIPNITA = re.compile(r"^(condacul|icosul)\s*(\d+)$", re.I)
+
+
+def sectiuni_lipnita(pagina):
+    """manastirealipnita.com: titluri „CONDACUL 1” / „ICOSUL 1” în <p><strong>, iar fiecare
+    „Bucură-te” e un <p> separat. Un icos devine un singur paragraf cu rânduri separate prin \\n,
+    ca la doxologia.ro. Pagina se oprește la Condacul 13, deci Icosul 1 și Condacul 1 se repetă
+    aici, după rânduiala obișnuită a acatistelor."""
+    de_la = pagina.rindex("<p", 0, pagina.index("<strong>CONDACUL 1</strong>"))
+    out, curenta = [], None
+    for m in re.finditer(r"<p\b[^>]*>(.*?)</p>", pagina[de_la:], flags=re.S | re.I):
+        text = curata(re.sub(r"\s+", " ", m.group(1)))
+        text = re.sub(r"(?<=Bucură-te),(?=\S)", ", ", text)    # „Bucură-te,cortul”
+        text = re.sub(r"\s+([!?;:])", r"\1", text)             # „Aliluia !”
+        if not text:
+            continue
+        titlu = LIPNITA.match(text)
+        if titlu:
+            curenta = {"h": titlu.group(1).capitalize() + " " + titlu.group(2), "p": [], "r": []}
+            out.append(curenta)
+        elif curenta is not None:
+            curenta["p"].append(text)
+            if curenta["h"] == "Condacul 13":
+                break
+    for s in out:
+        s["p"] = ["\n".join(s["p"])]
+    out[-1]["r"] = ["Apoi se zice Icosul 1 și Condacul 1"]
+    return out + [dict(out[1]), dict(out[0])]
+
+
 def main():
     refresh = "--refresh" in sys.argv
     out = []
     for slug, titlu, scurt, url in ACATISTE:
-        parti = sectiuni(descarca(slug, url, refresh))
+        if url is None:
+            out.append({"slug": slug, "title": titlu, "short": scurt, "source": "", "fizic": True, "sections": []})
+            print("%-16s carte tipărită, fără text" % slug)
+            continue
+        pagina = descarca(slug, url, refresh)
+        parti = (sectiuni_lipnita if "manastirealipnita.com" in url else sectiuni)(pagina)
         out.append({"slug": slug, "title": titlu, "short": scurt, "source": url, "sections": parti})
         semne = sum(len(p) for s in parti for p in s["p"])
         print("%-16s %2d secțiuni %6d semne | %s ... %s"

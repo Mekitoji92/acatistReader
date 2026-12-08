@@ -19,7 +19,20 @@ apoi tot așa. Ancora este **luni, 24 august 2026** = săptămână de bază.
 
 În săptămâna de bază Daniela citește seria întâi și Alexandru seria a doua; în săptămâna
 următoare invers. Dacă ziua curentă nu e zi de acatist, pagina arată următoarea zi de citit,
-iar rândul *Luni · Miercuri · Vineri* lasă alegerea manuală.
+iar rândul *Luni · Marți · Miercuri · Joi · Vineri* lasă alegerea manuală.
+
+### Marți și joi: acatiste fixe
+
+Marțea și joia nu sunt în rotație; fiecare persoană citește mereu același acatist.
+
+| Ziua  | Daniela                                              | Alexandru                          |
+|-------|------------------------------------------------------|------------------------------------|
+| Marți | Icoana Maicii Domnului Prodromița                    | Icoana Maicii Domnului Trihirusa   |
+| Joi   | Viața și Acatistul Sf. Muceniță Paula (format fizic) | Sf. Ierarh Spiridon                |
+
+Paula nu are text în pagină: cardul apare cu numele și „format fizic" și nu se deschide.
+Trihirusa vine de la manastirealipnita.com (restul de la doxologia.ro); pagina aceea se oprește la
+Condacul 13, așa că Icosul 1 și Condacul 1 sunt repetate la final, ca la celelalte acatiste.
 
 ## Ce face pagina
 
