@@ -28,9 +28,11 @@ Marțea și joia nu sunt în rotație; fiecare persoană citește mereu același
 | Ziua  | Daniela                                              | Alexandru                          |
 |-------|------------------------------------------------------|------------------------------------|
 | Marți | Icoana Maicii Domnului Prodromița                    | Icoana Maicii Domnului Trihirusa   |
-| Joi   | Viața și Acatistul Sf. Muceniță Paula (format fizic) | Sf. Ierarh Spiridon                |
+| Joi   | Sf. Muceniță și Fecioară Paula                       | Sf. Ierarh Spiridon                |
 
-Paula nu are text în pagină: cardul apare cu numele și „format fizic" și nu se deschide.
+Acatistul Sfintei Paula vine dintr-o carte tipărită, transcris de mână din fotografii în
+`texte/paula.txt` (formatul e descris în capul fișierului). Cuprinde și ce urmează în carte după
+„Tatăl nostru": Crezul, Psalmul 142, troparul sfintei și Psalmul 50, apoi acatistul și rugăciunea.
 Trihirusa vine de la manastirealipnita.com (restul de la doxologia.ro); pagina aceea se oprește la
 Condacul 13, așa că Icosul 1 și Condacul 1 sunt repetate la final, ca la celelalte acatiste.
 

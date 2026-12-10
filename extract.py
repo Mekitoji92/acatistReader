@@ -34,8 +34,8 @@ ACATISTE = [
      "https://manastirealipnita.com/despre-manastire/odoarele-manastirii/icoana-trihirusa-maica-domnului-cu-trei-maini/acatist-la-icoana-maicii-domnului-trihirusa/"),
     ("spiridon", "Acatistul Sfântului Ierarh Spiridon, Episcopul Trimitundei", "Sf. Spiridon",
      "https://doxologia.ro/acatistul-sfantului-ierarh-spiridon-episcopul-trimitundei"),
-    # carte tipărită: nu are text în pagină, apare doar cu numele
-    ("paula", "Viața și Acatistul Sfintei Mucenițe și Fecioare Paula", "Sf. Paula", None),
+    # carte tipărită, transcrisă de mână din fotografii în texte/paula.txt
+    ("paula", "Acatistul Sfintei Mucenițe și Fecioare Paula", "Sf. Paula", "texte/paula.txt"),
 ]
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -144,17 +144,52 @@ def sectiuni_lipnita(pagina):
     return out + [dict(out[1]), dict(out[0])]
 
 
+def sectiuni_text(text):
+    """Text transcris de mână (vezi capul fișierului texte/paula.txt pentru format)."""
+    out, curenta, dupa_pagina = [], None, False
+    for rand in text.split("\n"):
+        rand = rand.strip()
+        if not rand or rand.startswith("%"):
+            continue
+        if rand.startswith("==="):
+            dupa_pagina = True
+            continue
+        if rand.startswith("##"):
+            curenta = {"h": rand[2:].strip(), "p": [], "r": []}
+            out.append(curenta)
+        elif rand.startswith("R:"):
+            curenta["r"].append(rand[2:].strip())
+        else:
+            nou = rand.startswith("¶")
+            t = rand.lstrip("¶").strip()
+            if curenta["r"]:                     # text după o indicație: secțiune nouă, fără titlu
+                curenta = {"h": "", "p": [], "r": []}
+                out.append(curenta)
+                nou = True
+            if curenta["p"] and not nou and t.startswith("Bucură-te"):
+                curenta["p"][-1] += "\n" + t
+            elif curenta["p"] and not nou and dupa_pagina:
+                curenta["p"][-1] += " " + t
+            else:
+                curenta["p"].append(t)
+        dupa_pagina = False
+    # „Apoi se zic iarăși Icosul 1 și Condacul 1”
+    titluri = [s["h"] for s in out]
+    k = titluri.index("Condacul 13") + 1
+    return out[:k] + [dict(out[titluri.index("Icosul 1")]), dict(out[titluri.index("Condacul 1")])] + out[k:]
+
+
 def main():
     refresh = "--refresh" in sys.argv
     out = []
     for slug, titlu, scurt, url in ACATISTE:
-        if url is None:
-            out.append({"slug": slug, "title": titlu, "short": scurt, "source": "", "fizic": True, "sections": []})
-            print("%-16s carte tipărită, fără text" % slug)
-            continue
-        pagina = descarca(slug, url, refresh)
-        parti = (sectiuni_lipnita if "manastirealipnita.com" in url else sectiuni)(pagina)
-        out.append({"slug": slug, "title": titlu, "short": scurt, "source": url, "sections": parti})
+        if not url.startswith("http"):
+            parti = sectiuni_text(open(url, encoding="utf-8").read())
+            out.append({"slug": slug, "title": titlu, "short": scurt, "source": "", "sections": parti})
+        else:
+            pagina = descarca(slug, url, refresh)
+            parti = (sectiuni_lipnita if "manastirealipnita.com" in url else sectiuni)(pagina)
+            out.append({"slug": slug, "title": titlu, "short": scurt, "source": url, "sections": parti})
         semne = sum(len(p) for s in parti for p in s["p"])
         print("%-16s %2d secțiuni %6d semne | %s ... %s"
               % (slug, len(parti), semne, parti[0]["h"], parti[-1]["h"]))
